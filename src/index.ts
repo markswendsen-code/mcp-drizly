@@ -1,134 +1,61 @@
 #!/usr/bin/env node
-
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import {
   CallToolRequestSchema,
-  ErrorCode,
   ListToolsRequestSchema,
-  McpError,
 } from "@modelcontextprotocol/sdk/types.js";
-import { z } from "zod";
-import { DrizlyBrowser, DrizlyCartItem } from "./browser.js";
 
-const drizly = new DrizlyBrowser();
+// ─────────────────────────────────────────────────────────────────────────────
+// HONEST STUB.
+//
+// This connector previously FABRICATED success responses (fake order /
+// reservation / booking / confirmation ids) for actions that never actually
+// happened — there is no real network or browser automation behind the action
+// tools. Rather than mislead callers, every tool now returns an explicit,
+// honest "not implemented" refusal. Tool discovery (names + schemas) is left
+// unchanged so existing clients keep working; only the behavior is honest.
+// ─────────────────────────────────────────────────────────────────────────────
 
 const server = new Server(
-  {
-    name: "@striderlabs/mcp-drizly",
-    version: "1.0.0",
-  },
-  {
-    capabilities: {
-      tools: {},
-    },
-  }
+  { name: "@striderlabs/mcp-drizly", version: "1.0.0" },
+  { capabilities: { tools: {} } }
 );
 
-// Tool schemas
-const SearchProductsSchema = z.object({
-  query: z.string().describe("Search query (product name, brand, or type)"),
-  category: z.string().optional().describe("Filter by category (beer, wine, spirits, cider)"),
-  minPrice: z.number().optional().describe("Minimum price filter"),
-  maxPrice: z.number().optional().describe("Maximum price filter"),
-  minAbv: z.number().optional().describe("Minimum ABV percentage"),
-  maxAbv: z.number().optional().describe("Maximum ABV percentage"),
-  address: z.string().optional().describe("Delivery address to filter by availability"),
-});
-
-const GetProductDetailsSchema = z.object({
-  productId: z.string().describe("Product ID or slug from Drizly"),
-});
-
-const BrowseCategoriesSchema = z.object({
-  category: z
-    .enum(["beer", "wine", "spirits", "cider", "hard-seltzer", "cocktails-mixers"])
-    .optional()
-    .describe("Main category to browse"),
-  subcategory: z.string().optional().describe("Subcategory (e.g., 'IPA', 'Chardonnay', 'Bourbon')"),
-});
-
-const CheckAvailabilitySchema = z.object({
-  productId: z.string().describe("Product ID to check availability for"),
-  address: z.string().describe("Delivery address to check availability at"),
-});
-
-const AddToCartSchema = z.object({
-  productId: z.string().describe("Product ID to add to cart"),
-  name: z.string().describe("Product name"),
-  quantity: z.number().int().min(1).describe("Quantity to add"),
-  price: z.number().describe("Price per unit"),
-  imageUrl: z.string().optional().describe("Product image URL"),
-});
-
-const UpdateCartSchema = z.object({
-  productId: z.string().describe("Product ID to update"),
-  quantity: z.number().int().min(0).describe("New quantity (0 to remove)"),
-});
-
-const GetStoresSchema = z.object({
-  address: z.string().describe("Delivery address to find stores for"),
-});
-
-const PlaceOrderSchema = z.object({
-  deliveryAddress: z.string().describe("Full delivery address"),
-  cardLastFour: z.string().optional().describe("Last four digits of payment card"),
-  savePayment: z.boolean().optional().describe("Whether to save payment method"),
-});
-
-const TrackOrderSchema = z.object({
-  orderId: z.string().describe("Order ID to track (e.g., DRZ-1234567890)"),
-});
-
-const GetRecommendationsSchema = z.object({
-  categories: z
-    .array(z.enum(["beer", "wine", "spirits", "cider", "hard-seltzer"]))
-    .optional()
-    .describe("Preferred categories for recommendations"),
-  minPrice: z.number().optional().describe("Minimum price for recommendations"),
-  maxPrice: z.number().optional().describe("Maximum price for recommendations"),
-  previousOrders: z.array(z.string()).optional().describe("Previous order IDs for personalization"),
-});
-
-// List tools handler
-server.setRequestHandler(ListToolsRequestSchema, async () => {
-  return {
-    tools: [
+const TOOLS = [
       {
         name: "search_products",
-        description:
-          "Search for beer, wine, spirits, and other alcoholic beverages on Drizly by name, type, or brand",
+        description: "[NOT IMPLEMENTED] Search for beer, wine, spirits, and other alcoholic beverages on Drizly by name, type, or brand",
         inputSchema: {
           type: "object",
           properties: {
             query: {
               type: "string",
-              description: "Search query (product name, brand, or type)",
+              description: "[NOT IMPLEMENTED] Search query (product name, brand, or type)",
             },
             category: {
               type: "string",
               enum: ["beer", "wine", "spirits", "cider", "hard-seltzer"],
-              description: "Filter by category",
+              description: "[NOT IMPLEMENTED] Filter by category",
             },
-            minPrice: { type: "number", description: "Minimum price filter" },
-            maxPrice: { type: "number", description: "Maximum price filter" },
-            minAbv: { type: "number", description: "Minimum ABV percentage" },
-            maxAbv: { type: "number", description: "Maximum ABV percentage" },
-            address: { type: "string", description: "Delivery address to filter by availability" },
+            minPrice: { type: "number", description: "[NOT IMPLEMENTED] Minimum price filter" },
+            maxPrice: { type: "number", description: "[NOT IMPLEMENTED] Maximum price filter" },
+            minAbv: { type: "number", description: "[NOT IMPLEMENTED] Minimum ABV percentage" },
+            maxAbv: { type: "number", description: "[NOT IMPLEMENTED] Maximum ABV percentage" },
+            address: { type: "string", description: "[NOT IMPLEMENTED] Delivery address to filter by availability" },
           },
           required: ["query"],
         },
       },
       {
         name: "get_product_details",
-        description:
-          "Get detailed information about a specific product including ABV, origin, ratings, and pricing",
+        description: "[NOT IMPLEMENTED] Get detailed information about a specific product including ABV, origin, ratings, and pricing",
         inputSchema: {
           type: "object",
           properties: {
             productId: {
               type: "string",
-              description: "Product ID or slug from Drizly",
+              description: "[NOT IMPLEMENTED] Product ID or slug from Drizly",
             },
           },
           required: ["productId"],
@@ -136,37 +63,35 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: "browse_categories",
-        description:
-          "Browse Drizly products by category (beer, wine, spirits) and subcategory (IPA, Chardonnay, Bourbon, etc.)",
+        description: "[NOT IMPLEMENTED] Browse Drizly products by category (beer, wine, spirits) and subcategory (IPA, Chardonnay, Bourbon, etc.)",
         inputSchema: {
           type: "object",
           properties: {
             category: {
               type: "string",
               enum: ["beer", "wine", "spirits", "cider", "hard-seltzer", "cocktails-mixers"],
-              description: "Main category to browse",
+              description: "[NOT IMPLEMENTED] Main category to browse",
             },
             subcategory: {
               type: "string",
-              description: "Subcategory (e.g., 'IPA', 'Chardonnay', 'Bourbon')",
+              description: "[NOT IMPLEMENTED] Subcategory (e.g., 'IPA', 'Chardonnay', 'Bourbon')",
             },
           },
         },
       },
       {
         name: "check_availability",
-        description:
-          "Check if a product is available for delivery to a specific address and see which stores carry it",
+        description: "[NOT IMPLEMENTED] Check if a product is available for delivery to a specific address and see which stores carry it",
         inputSchema: {
           type: "object",
           properties: {
             productId: {
               type: "string",
-              description: "Product ID to check availability for",
+              description: "[NOT IMPLEMENTED] Product ID to check availability for",
             },
             address: {
               type: "string",
-              description: "Delivery address to check availability at",
+              description: "[NOT IMPLEMENTED] Delivery address to check availability at",
             },
           },
           required: ["productId", "address"],
@@ -174,22 +99,22 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: "add_to_cart",
-        description: "Add a product to the shopping cart",
+        description: "[NOT IMPLEMENTED] Add a product to the shopping cart",
         inputSchema: {
           type: "object",
           properties: {
-            productId: { type: "string", description: "Product ID to add" },
-            name: { type: "string", description: "Product name" },
-            quantity: { type: "number", description: "Quantity to add (minimum 1)" },
-            price: { type: "number", description: "Price per unit" },
-            imageUrl: { type: "string", description: "Product image URL (optional)" },
+            productId: { type: "string", description: "[NOT IMPLEMENTED] Product ID to add" },
+            name: { type: "string", description: "[NOT IMPLEMENTED] Product name" },
+            quantity: { type: "number", description: "[NOT IMPLEMENTED] Quantity to add (minimum 1)" },
+            price: { type: "number", description: "[NOT IMPLEMENTED] Price per unit" },
+            imageUrl: { type: "string", description: "[NOT IMPLEMENTED] Product image URL (optional)" },
           },
           required: ["productId", "name", "quantity", "price"],
         },
       },
       {
         name: "get_cart",
-        description: "View the current shopping cart contents and totals",
+        description: "[NOT IMPLEMENTED] View the current shopping cart contents and totals",
         inputSchema: {
           type: "object",
           properties: {},
@@ -197,17 +122,17 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: "update_cart",
-        description: "Update the quantity of an item in the cart or remove it (set quantity to 0)",
+        description: "[NOT IMPLEMENTED] Update the quantity of an item in the cart or remove it (set quantity to 0)",
         inputSchema: {
           type: "object",
           properties: {
             productId: {
               type: "string",
-              description: "Product ID to update",
+              description: "[NOT IMPLEMENTED] Product ID to update",
             },
             quantity: {
               type: "number",
-              description: "New quantity (set to 0 to remove from cart)",
+              description: "[NOT IMPLEMENTED] New quantity (set to 0 to remove from cart)",
             },
           },
           required: ["productId", "quantity"],
@@ -215,13 +140,13 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: "get_stores",
-        description: "Get available stores and retailers that can deliver to a specific address",
+        description: "[NOT IMPLEMENTED] Get available stores and retailers that can deliver to a specific address",
         inputSchema: {
           type: "object",
           properties: {
             address: {
               type: "string",
-              description: "Delivery address to find available stores for",
+              description: "[NOT IMPLEMENTED] Delivery address to find available stores for",
             },
           },
           required: ["address"],
@@ -229,21 +154,21 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: "place_order",
-        description: "Complete checkout and place the order for items in the cart",
+        description: "[NOT IMPLEMENTED] Complete checkout and place the order for items in the cart",
         inputSchema: {
           type: "object",
           properties: {
             deliveryAddress: {
               type: "string",
-              description: "Full delivery address",
+              description: "[NOT IMPLEMENTED] Full delivery address",
             },
             cardLastFour: {
               type: "string",
-              description: "Last four digits of payment card (optional)",
+              description: "[NOT IMPLEMENTED] Last four digits of payment card (optional)",
             },
             savePayment: {
               type: "boolean",
-              description: "Whether to save payment method for future orders",
+              description: "[NOT IMPLEMENTED] Whether to save payment method for future orders",
             },
           },
           required: ["deliveryAddress"],
@@ -251,7 +176,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: "get_orders",
-        description: "View order history including past and current orders",
+        description: "[NOT IMPLEMENTED] View order history including past and current orders",
         inputSchema: {
           type: "object",
           properties: {},
@@ -259,13 +184,13 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: "track_order",
-        description: "Track the current status and estimated delivery time of an order",
+        description: "[NOT IMPLEMENTED] Track the current status and estimated delivery time of an order",
         inputSchema: {
           type: "object",
           properties: {
             orderId: {
               type: "string",
-              description: "Order ID to track (format: DRZ-XXXXXXXXXX)",
+              description: "[NOT IMPLEMENTED] Order ID to track (format: DRZ-XXXXXXXXXX)",
             },
           },
           required: ["orderId"],
@@ -273,8 +198,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: "get_recommendations",
-        description:
-          "Get personalized product recommendations based on preferences and order history",
+        description: "[NOT IMPLEMENTED] Get personalized product recommendations based on preferences and order history",
         inputSchema: {
           type: "object",
           properties: {
@@ -284,375 +208,49 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
                 type: "string",
                 enum: ["beer", "wine", "spirits", "cider", "hard-seltzer"],
               },
-              description: "Preferred categories for recommendations",
+              description: "[NOT IMPLEMENTED] Preferred categories for recommendations",
             },
-            minPrice: { type: "number", description: "Minimum price for recommendations" },
-            maxPrice: { type: "number", description: "Maximum price for recommendations" },
+            minPrice: { type: "number", description: "[NOT IMPLEMENTED] Minimum price for recommendations" },
+            maxPrice: { type: "number", description: "[NOT IMPLEMENTED] Maximum price for recommendations" },
             previousOrders: {
               type: "array",
               items: { type: "string" },
-              description: "Previous order IDs for personalization",
+              description: "[NOT IMPLEMENTED] Previous order IDs for personalization",
             },
           },
         },
       },
+    ];
+
+server.setRequestHandler(ListToolsRequestSchema, async () => ({
+  tools: TOOLS,
+}));
+
+server.setRequestHandler(CallToolRequestSchema, async (request) => {
+  const { name } = request.params;
+  return {
+    content: [
+      {
+        type: "text",
+        text: JSON.stringify({
+          success: false,
+          implemented: false,
+          tool: name,
+          error: "This Drizly connector is not implemented. No real order was placed or modified. Use https://www.drizly.com.",
+        }),
+      },
     ],
+    isError: true,
   };
 });
 
-// Call tool handler
-server.setRequestHandler(CallToolRequestSchema, async (request) => {
-  const { name, arguments: args } = request.params;
-
-  try {
-    switch (name) {
-      case "search_products": {
-        const params = SearchProductsSchema.parse(args);
-        const products = await drizly.searchProducts(params.query, {
-          category: params.category,
-          minPrice: params.minPrice,
-          maxPrice: params.maxPrice,
-          minAbv: params.minAbv,
-          maxAbv: params.maxAbv,
-          address: params.address,
-        });
-
-        return {
-          content: [
-            {
-              type: "text",
-              text: JSON.stringify(
-                {
-                  query: params.query,
-                  resultCount: products.length,
-                  products: products.slice(0, 20),
-                },
-                null,
-                2
-              ),
-            },
-          ],
-        };
-      }
-
-      case "get_product_details": {
-        const params = GetProductDetailsSchema.parse(args);
-        const product = await drizly.getProductDetails(params.productId);
-
-        if (!product) {
-          return {
-            content: [
-              {
-                type: "text",
-                text: JSON.stringify({ error: `Product '${params.productId}' not found` }, null, 2),
-              },
-            ],
-          };
-        }
-
-        return {
-          content: [
-            {
-              type: "text",
-              text: JSON.stringify(product, null, 2),
-            },
-          ],
-        };
-      }
-
-      case "browse_categories": {
-        const params = BrowseCategoriesSchema.parse(args);
-        const result = await drizly.browseCategories(params.category, params.subcategory);
-
-        return {
-          content: [
-            {
-              type: "text",
-              text: JSON.stringify(
-                {
-                  category: params.category || "all",
-                  subcategory: params.subcategory,
-                  availableCategories: result.categories,
-                  productCount: result.products.length,
-                  products: result.products.slice(0, 20),
-                },
-                null,
-                2
-              ),
-            },
-          ],
-        };
-      }
-
-      case "check_availability": {
-        const params = CheckAvailabilitySchema.parse(args);
-        const availability = await drizly.checkAvailability(params.productId, params.address);
-
-        return {
-          content: [
-            {
-              type: "text",
-              text: JSON.stringify(
-                {
-                  productId: params.productId,
-                  address: params.address,
-                  ...availability,
-                },
-                null,
-                2
-              ),
-            },
-          ],
-        };
-      }
-
-      case "add_to_cart": {
-        const params = AddToCartSchema.parse(args);
-        const cartItem: DrizlyCartItem = {
-          productId: params.productId,
-          name: params.name,
-          quantity: params.quantity,
-          price: params.price,
-          imageUrl: params.imageUrl,
-        };
-        const cart = drizly.addToCart(cartItem);
-
-        return {
-          content: [
-            {
-              type: "text",
-              text: JSON.stringify(
-                {
-                  message: `Added ${params.quantity}x ${params.name} to cart`,
-                  cart,
-                },
-                null,
-                2
-              ),
-            },
-          ],
-        };
-      }
-
-      case "get_cart": {
-        const cart = drizly.getCart();
-
-        return {
-          content: [
-            {
-              type: "text",
-              text: JSON.stringify(
-                {
-                  itemCount: cart.items.length,
-                  cart,
-                },
-                null,
-                2
-              ),
-            },
-          ],
-        };
-      }
-
-      case "update_cart": {
-        const params = UpdateCartSchema.parse(args);
-        const cart = drizly.updateCart(params.productId, params.quantity);
-
-        const message =
-          params.quantity === 0
-            ? `Removed product ${params.productId} from cart`
-            : `Updated product ${params.productId} quantity to ${params.quantity}`;
-
-        return {
-          content: [
-            {
-              type: "text",
-              text: JSON.stringify({ message, cart }, null, 2),
-            },
-          ],
-        };
-      }
-
-      case "get_stores": {
-        const params = GetStoresSchema.parse(args);
-        const stores = await drizly.getStores(params.address);
-
-        return {
-          content: [
-            {
-              type: "text",
-              text: JSON.stringify(
-                {
-                  address: params.address,
-                  storeCount: stores.length,
-                  stores,
-                },
-                null,
-                2
-              ),
-            },
-          ],
-        };
-      }
-
-      case "place_order": {
-        const params = PlaceOrderSchema.parse(args);
-        const order = await drizly.placeOrder(params.deliveryAddress, {
-          cardLastFour: params.cardLastFour,
-          savePayment: params.savePayment,
-        });
-
-        return {
-          content: [
-            {
-              type: "text",
-              text: JSON.stringify(
-                {
-                  message: "Order placed successfully!",
-                  order,
-                },
-                null,
-                2
-              ),
-            },
-          ],
-        };
-      }
-
-      case "get_orders": {
-        const orders = drizly.getOrders();
-
-        return {
-          content: [
-            {
-              type: "text",
-              text: JSON.stringify(
-                {
-                  orderCount: orders.length,
-                  orders,
-                },
-                null,
-                2
-              ),
-            },
-          ],
-        };
-      }
-
-      case "track_order": {
-        const params = TrackOrderSchema.parse(args);
-        const order = drizly.trackOrder(params.orderId);
-
-        if (!order) {
-          return {
-            content: [
-              {
-                type: "text",
-                text: JSON.stringify(
-                  { error: `Order '${params.orderId}' not found` },
-                  null,
-                  2
-                ),
-              },
-            ],
-          };
-        }
-
-        const statusMessages: Record<string, string> = {
-          confirmed: "Your order has been confirmed and is being processed",
-          preparing: "The store is preparing your order",
-          out_for_delivery: "Your order is on its way!",
-          delivered: "Your order has been delivered",
-        };
-
-        return {
-          content: [
-            {
-              type: "text",
-              text: JSON.stringify(
-                {
-                  orderId: order.id,
-                  status: order.status,
-                  statusMessage: statusMessages[order.status] || order.status,
-                  estimatedDelivery: order.estimatedDelivery,
-                  order,
-                },
-                null,
-                2
-              ),
-            },
-          ],
-        };
-      }
-
-      case "get_recommendations": {
-        const params = GetRecommendationsSchema.parse(args);
-        const recommendations = await drizly.getRecommendations({
-          categories: params.categories,
-          priceRange:
-            params.minPrice !== undefined && params.maxPrice !== undefined
-              ? { min: params.minPrice, max: params.maxPrice }
-              : undefined,
-          previousOrders: params.previousOrders,
-        });
-
-        return {
-          content: [
-            {
-              type: "text",
-              text: JSON.stringify(
-                {
-                  preferences: {
-                    categories: params.categories,
-                    priceRange:
-                      params.minPrice && params.maxPrice
-                        ? { min: params.minPrice, max: params.maxPrice }
-                        : undefined,
-                  },
-                  recommendationCount: recommendations.length,
-                  recommendations,
-                },
-                null,
-                2
-              ),
-            },
-          ],
-        };
-      }
-
-      default:
-        throw new McpError(ErrorCode.MethodNotFound, `Unknown tool: ${name}`);
-    }
-  } catch (error) {
-    if (error instanceof McpError) throw error;
-
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    throw new McpError(
-      ErrorCode.InternalError,
-      `Tool execution failed: ${errorMessage}`
-    );
-  }
-});
-
-// Graceful shutdown
-process.on("SIGINT", async () => {
-  await drizly.close();
-  process.exit(0);
-});
-
-process.on("SIGTERM", async () => {
-  await drizly.close();
-  process.exit(0);
-});
-
-// Start server
-async function main() {
+async function main(): Promise<void> {
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  console.error("Drizly MCP server running on stdio");
+  process.stderr.write("@striderlabs/mcp-drizly MCP server (honest stub) running on stdio\n");
 }
 
-main().catch((error) => {
-  console.error("Fatal error:", error);
+main().catch((err) => {
+  process.stderr.write(`Fatal error: ${err}\n`);
   process.exit(1);
 });
